@@ -1,12 +1,31 @@
-# État de session
+# État de session — Je me marie
 
-- **Date / agent :** 2026-11-28 / Codex
-- **Tâche :** création du PowerPoint institutionnel ADJOUA 2.0 depuis `presentation.pdf`, avec les maquettes Figma comme référence visuelle.
-- **Branche :** `feature/presentation-adjoua-2`, créée depuis `develop` (même commit de référence que la branche de travail précédente).
-- **Fichiers ajoutés :** `ADJOUA_2.0_Presentation.pptx`, `scripts/generer_presentation.py`, `scripts/requirements_presentation.txt`, cinq captures PNG authentiques dans `assets/figma/`.
-- **Fichier mis à jour :** `docs/SESSION.md`.
-- **Travail local antérieur :** les modifications Flutter non commitées de la session précédente ont été conservées sans modification par cette tâche.
-- **Contenu :** 16 diapositives 16:9 issues des pages 1 à 4 du PDF. La page 5, consacrée au Business Plan, est exclue. Aucune diapositive de perspectives n’a été ajoutée, car le PDF ne les décrit pas en dehors de cette section exclue. Les données visibles dans les maquettes sont identifiées comme préremplies et démonstratives.
-- **Design :** captures Figma réelles pour l’accueil, le cycle, le journal des symptômes, le mentor et l’écran bracelet ; palette reprise de Figma. Inter n’étant pas installé, Noto Sans est utilisée en substitution. Les textes et formes sont éditables ; les captures d’écran restent des images.
-- **Vérifications :** génération par `python-pptx` 1.0.2 ; export temporaire avec LibreOffice, contrôle visuel de la planche complète et de plusieurs diapositives agrandies ; PDF temporaire de 16 pages en 16:9 ; contrôle du contenu excluant Business Plan et hackathon. Aucun effet d’animation n’a été ajouté, la bibliothèque choisie ne les gérant pas nativement.
-- **Reste à faire :** aucune pour le livrable demandé. Pas de commit ni de fusion effectués.
+- **Date :** 2026-12-12
+- **Branche :** `feature/wedding-platform-foundation`
+- **Objectif :** démarrer le nouveau produit à partir des décisions documentées dans les fichiers Markdown.
+- **Documentation consultée :** les 27 fichiers Markdown présents dans le dépôt. Plusieurs documents historiques décrivent un autre produit; ils n’ont pas servi de spécification pour ce projet.
+
+## Socle réalisé
+
+- Monorepo npm avec application React/Vite et API Fastify en TypeScript.
+- Création publique d’un brouillon de mariage avec photo, informations pratiques, palette et format de carte.
+- Lien de gestion secret à usage unique, session `HttpOnly` et endpoints privés protégés côté serveur.
+- Publication explicite avant que l’URL invité réponde avec les informations du mariage.
+- Invitation française responsive avec enveloppe animée, réduction de mouvement et thèmes personnalisés.
+- RSVP public, numéro invité et carte PNG téléchargeable affichant les informations et la photo.
+- PWA avec shell d’application précaché.
+
+## Vérifications
+
+- `npm run typecheck` : réussi.
+- `npm run build` : réussi pour le frontend et le serveur; génération du service worker PWA réussie.
+- Aucun test automatisé n’a été ajouté ou lancé.
+
+## À poursuivre
+
+- Éditeur de gestion après création et tableau de bord RSVP complet.
+- Envoi de confirmation WhatsApp avec consentement.
+- File hors ligne RSVP et synchronisation via IndexedDB.
+- Migrations SQLite versionnées, tests automatisés, politique de conservation et préparation production.
+
+Aucun commit ni déploiement effectué.

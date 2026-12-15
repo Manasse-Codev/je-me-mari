@@ -4,10 +4,11 @@ Ce document rassemble les décisions frontend établies pour **Je me marie**, un
 
 ## 1. Objectif du frontend
 
-Le frontend propose deux expériences dans la même application :
+Le frontend propose une page publique de planification et deux expériences liées au mariage dans la même application :
 
-- **Invité** : découvre l’invitation, confirme sa présence sans créer de compte, puis télécharge sa carte personnalisée après confirmation.
-- **Mariés / organisateurs** : créent l’événement, personnalisent l’identité visuelle et le format des cartes, publient l’invitation et consultent les RSVP dans un espace privé.
+- **Page publique de planification** : page d’accueil accessible sans compte où le couple commence à planifier et créer un brouillon.
+- **Gestion du mariage** : après création, le couple reprend et gère son brouillon via un lien privé, sans compte; il personnalise l’identité visuelle, publie et consulte les RSVP.
+- **Invité** : accède à l’invitation uniquement après publication et partage du lien; confirme sans compte et télécharge sa carte personnalisée après confirmation.
 
 Les textes visibles de toute l’application sont en **français** : titres, navigation, boutons, formulaires, exemples, validations, confirmations, erreurs, états hors ligne et textes des cartes.
 
@@ -27,7 +28,7 @@ Les textes visibles de toute l’application sont en **français** : titres, nav
 
 - Interface sobre et fonctionnelle, fond blanc, textes charbon, composants clairs.
 - La palette décorative du mariage **ne modifie pas** l’interface admin.
-- L’espace admin est distinct de l’invitation publique et privé.
+- La page publique de planification permet de démarrer un mariage; la gestion des brouillons existants, des réglages privés et des RSVP reste protégée par le lien de gestion.
 
 ### Typographie
 
@@ -35,11 +36,17 @@ Les textes visibles de toute l’application sont en **français** : titres, nav
 - `Manrope` pour les textes, formulaires et toute l’administration.
 - Les dates, lieux, horaires et champs RSVP restent très lisibles; ne pas utiliser la typographie décorative pour les informations pratiques.
 
-## 3. Parcours invité et écrans
+## 3. Page publique de planification
+
+La route `/` est publique et sert à démarrer la création d’un mariage. Elle présente l’action de planifier/créer une invitation et lance l’assistant de création sans connexion. Toute personne peut commencer un brouillon.
+
+À la création du brouillon, le couple reçoit un lien privé de gestion pour reprendre la planification et accéder aux réglages. La page d’accueil n’affiche aucun brouillon existant ni aucune réponse RSVP.
+
+## 4. Parcours invité et écrans
 
 ### A. Ouverture de l’invitation
 
-À l’arrivée sur le lien public, afficher immédiatement une enveloppe personnalisée puis démarrer l’animation automatiquement, sans demander de clic pour la lancer.
+La route `/i/:slug` n’est accessible qu’après publication du mariage. Avant cela, le lien invité ne montre pas le brouillon et ne permet pas de RSVP. À l’arrivée sur une invitation publiée, afficher immédiatement une enveloppe personnalisée puis démarrer l’animation automatiquement, sans demander de clic pour la lancer.
 
 1. L’enveloppe fermée porte les initiales ou le monogramme du couple.
 2. Si cette option est activée, le sceau se détache.
@@ -123,7 +130,7 @@ Prévoir les états visibles suivants :
 
 Une réponse enregistrée localement doit indiquer **« En attente d’envoi »**, jamais « Confirmée ». Ne pas mettre en cache les pages d’administration ou les RSVP privés dans le cache public.
 
-## 4. Parcours organisateur et écrans
+## 5. Parcours organisateur et écrans
 
 ### A. Création d’événement
 
@@ -135,7 +142,7 @@ Créer un parcours guidé permettant de saisir :
 - Date limite du RSVP, limite d’accompagnants et questions facultatives.
 - Option WhatsApp et consentement invité.
 
-Prévoir brouillon, validation, état enregistré/non enregistré et erreurs compréhensibles.
+La création initiale commence depuis la page publique d’accueil; la reprise d’un brouillon se fait avec le lien privé de gestion. Prévoir les états brouillon, validation, enregistré/non enregistré et erreurs compréhensibles.
 
 ### B. Personnalisation visuelle
 
@@ -176,7 +183,7 @@ Afficher l’état brouillon/publié et les actions pour copier les liens. Ne ja
 
 Ne pas inventer de statistiques. Sur mobile, présenter les invités en éléments empilés plutôt qu’en tableau horizontal.
 
-## 5. Règles responsive
+## 6. Règles responsive
 
 Chaque écran doit être conçu pour trois tailles et rester la même expérience adaptée :
 
@@ -186,7 +193,7 @@ Chaque écran doit être conçu pour trois tailles et rester la même expérienc
 
 Pas de défilement horizontal. Préserver le contenu, les actions et le thème événementiel à toutes les tailles. Dans l’admin, placer les réglages et l’aperçu côte à côte sur grand écran; les empiler sur petit écran sans perdre l’accès à l’aperçu.
 
-## 6. Composants et états
+## 7. Composants et états
 
 - Bouton principal en couleur d’accent de l’événement côté invité; libellé explicite et retour tactile discret.
 - Boutons secondaires plus discrets.
@@ -197,7 +204,7 @@ Pas de défilement horizontal. Préserver le contenu, les actions et le thème �
 - Aucun texte essentiel uniquement intégré dans une image ou une animation.
 - Toutes les vues desktop, tablette et mobile doivent partager contenu, composants et hiérarchie.
 
-## 7. Éléments à éviter
+## 8. Éléments à éviter
 
 - Interface uniquement desktop ou uniquement mobile; chaque fonctionnalité doit avoir ses variantes responsive.
 - Enveloppe remplacée par une carte pliée : le geste d’ouverture demandé est celui d’une enveloppe dont le rabat pivote comme une porte.
@@ -206,5 +213,7 @@ Pas de défilement horizontal. Préserver le contenu, les actions et le thème �
 - Texte peu contrasté, texte sur un visage ou photo qui coupe le nom/le numéro.
 - RSVP présenté comme confirmé avant la réponse du serveur.
 - Données invité visibles publiquement.
+- Lien invité fonctionnel avant publication du mariage.
+- Confondre la page publique de création à l’accueil avec l’espace privé de gestion d’un événement existant.
 - Écrans admin décoratifs ou qui héritent de la palette personnelle d’un mariage.
 - Libellés en anglais dans l’interface finale.
