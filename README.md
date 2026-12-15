@@ -1,34 +1,45 @@
 # Invitation de mariage — RSVP et carte personnalisée
 
 > **Nom du site :** Je me marie  
-> **État :** cadrage d’un nouveau projet et proposition de MVP
+> **État :** premier socle fonctionnel en cours de développement
 
 Une application web qui permet aux futurs mariés de créer une invitation numérique personnalisée, de la partager avec leurs invités et de suivre les confirmations de présence.
 
+## Stack retenue
+
+- Frontend : React, TypeScript, Vite et PWA.
+- Backend : Node.js, TypeScript et Fastify.
+- Base de données : SQLite côté serveur.
+- Stockage local navigateur : `localStorage` pour les préférences non sensibles; synchronisation hors ligne RSVP via IndexedDB prévue.
+
+Le socle initial couvre la création d’un brouillon, l’accès de gestion sans compte par lien privé, la publication, l’invitation et le RSVP public, ainsi que le téléchargement d’une carte PNG. L’édition complète, le tableau de bord, l’envoi WhatsApp et la file hors ligne sont encore à construire.
+
 ## Le projet en bref
 
-Le site propose deux expériences liées au même événement :
+Le site propose une page publique de planification et deux expériences liées au mariage :
 
-1. **Espace organisateur** : le couple prépare son événement, choisit l’identité visuelle et le style de la carte, ajoute les informations pratiques et consulte les réponses.
-2. **Page invité** : une personne qui reçoit le lien consulte l’invitation et confirme sa présence sans créer de compte.
+1. **Page publique de planification** : page d’accueil où le couple commence à préparer son mariage et à créer un brouillon, sans compte.
+2. **Gestion de l’événement** : après création, le couple reprend son brouillon et gère les réponses avec un lien privé, sans compte.
+3. **Page invité publiée** : elle devient accessible par un lien invité après publication; les invités consultent l’invitation et confirment sans compte.
 
 L’invitation peut afficher une photo des mariés, leurs noms, la date et l’heure, le lieu, un texte personnalisé, un itinéraire, un code vestimentaire, le programme et les informations utiles choisies par le couple.
 
 ## Accès sans compte : choix recommandé
 
-Les invités peuvent répondre **sans compte et sans mot de passe**. En revanche, les réponses et les réglages du mariage doivent être réservés au couple. Cacher la page admin dans l’interface ou lui donner une URL peu connue ne protège pas les données.
+La page de planification est publique et ne nécessite pas de compte. Cela ne rend pas les brouillons ni les données de mariage publics : la gestion d’un événement existant et les réponses restent accessibles uniquement via le lien privé de gestion.
 
-Pour un MVP sans compte organisateur, utiliser un **lien d’administration privé contenant un secret aléatoire long**, distinct du lien public envoyé aux invités. Le serveur vérifie ce secret à chaque action admin et ne l’expose pas dans les pages publiques, les journaux ou les outils d’analyse. Le couple peut révoquer et régénérer son lien. Toute personne qui obtient ce lien peut gérer l’événement : il faut donc le traiter comme un mot de passe.
+Pour un MVP sans compte organisateur, utiliser un **lien de gestion privé contenant un secret aléatoire long**, distinct du lien invité. Le serveur vérifie ce secret et ouvre une session sécurisée; il ne l’expose pas dans les pages publiques, les journaux ou les outils d’analyse. Le couple peut révoquer et régénérer son lien. Toute personne qui obtient ce lien peut gérer l’événement : il faut donc le traiter comme un mot de passe.
 
 Cette solution convient à un prototype ou à un événement ponctuel. Si plusieurs personnes doivent gérer le mariage, ou si les données sont particulièrement sensibles, ajouter une connexion organisateur (par exemple un lien de connexion par e-mail), tout en gardant le RSVP invité sans compte.
 
 ## Parcours organisateur
 
-1. Crée un événement et saisit les noms, la date, l’heure, le fuseau horaire, l’adresse, le lieu et les informations pratiques.
-2. Ajoute une photo, choisit un modèle de carte, les couleurs, les polices et le ton du texte.
-3. Prévisualise la carte sur téléphone et ordinateur, puis publie l’invitation.
-4. Reçoit deux liens distincts : le lien public à envoyer aux invités et son lien privé de gestion.
-5. Consulte les réponses, l’effectif total et les demandes particulières; peut modifier l’événement, fermer les réponses ou révoquer son lien privé.
+1. Ouvre la page publique de planification et crée un brouillon sans se connecter; l’application fournit un lien privé pour le reprendre.
+2. Renseigne les noms, la date, l’heure, le fuseau horaire, l’adresse, le lieu et les informations pratiques.
+3. Ajoute une photo, choisit un modèle de carte, les couleurs, les polices et le ton du texte.
+4. Prévisualise l’invitation sur téléphone et ordinateur, puis publie le mariage.
+5. Reçoit le lien invité à partager et conserve son lien privé de gestion.
+6. Consulte les réponses, l’effectif total et les demandes particulières; peut modifier l’événement, fermer les réponses ou révoquer son lien privé.
 
 ## Parcours invité
 
@@ -73,17 +84,21 @@ Il s’agit d’une seule application avec des pages et des permissions différe
 
 | Espace | Exemple d’URL | Accès | Actions |
 |---|---|---|---|
-| Invitation publique | `/i/:slug` | Toute personne ayant le lien | Voir la carte et envoyer un RSVP |
-| Gestion | `/gestion/:adminSecret` ou session organisateur | Organisateur autorisé | Modifier l’événement, consulter les réponses, exporter |
+| Planification publique | `/` | Toute personne | Commencer à créer un brouillon de mariage sans compte |
+| Accès privé de gestion | Lien à secret, échangé une fois | Couple détenteur du lien privé | Ouvrir une session sans compte |
+| Gestion d’un brouillon/publié | `/gestion/:eventId` avec session privée | Couple autorisé par le lien de gestion | Reprendre la planification, modifier, publier, consulter les réponses et exporter |
+| Invitation publique publiée | `/i/:slug` | Invités ayant le lien, uniquement après publication | Voir l’invitation et envoyer un RSVP |
 | Modification RSVP | `/r/:responseToken` | Invité qui détient son lien personnel, si activé | Retrouver ou modifier sa réponse |
 
-Le frontend choisit l’interface selon la route, mais **les autorisations sont imposées côté serveur ou par les règles de la base de données**. Ne jamais envoyer les réponses à la page publique. Un identifiant public ne doit pas servir de secret admin.
+La page `/` est publique et ne donne accès à aucun brouillon existant ni à aucun RSVP. Le lien `/i/:slug` ne fonctionne que si le mariage est publié. **Les autorisations de gestion sont imposées côté serveur**; ne jamais envoyer les réponses à une page publique. Un identifiant public ne doit pas servir de secret de gestion.
 
-Pour le lien admin, stocker côté serveur un condensat du secret plutôt que le secret en clair, limiter les tentatives, éviter qu’il apparaisse dans les référents et les journaux, et permettre sa révocation. Une option de connexion organisateur pourra remplacer ce mécanisme sans changer le parcours invité.
+Pour le lien privé de gestion, stocker côté serveur un condensat du secret plutôt que le secret en clair, limiter les tentatives, éviter qu’il apparaisse dans les référents et les journaux, et permettre sa révocation. Une option de connexion organisateur pourra remplacer ce mécanisme sans changer le parcours invité.
 
 ## Dépôt et architecture
 
 **Recommandation : un seul dépôt Git et une seule application pour commencer.** Le site public, l’interface admin, l’API et les migrations peuvent vivre ensemble. Cela simplifie le développement, le déploiement et le partage des composants. Deux dépôts séparés ne sont utiles que si les équipes ou les cycles de déploiement deviennent réellement indépendants.
+
+Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour la structure proposée du monorepo, les routes frontend, les modules API, SQLite, les règles PWA et les parcours de données.
 
 Une architecture possible, cohérente avec le choix SQLite et PWA :
 

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+storage/**
+!storage/.gitkeep
+apps/server/storage/**
+!apps/server/storage/.gitkeep
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
